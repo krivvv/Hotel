@@ -1,0 +1,675 @@
+﻿<Page x:Class="_1.Pages.BookRoomPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="clr-namespace:_1.ViewModels"
+      Title="Бронирование номера">
+
+    <Page.Resources>
+        <!-- Стили остаются без изменений -->
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#34495e"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Margin" Value="0,20,0,15"/>
+        </Style>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="25"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#21618c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SuccessButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#27ae60"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#219653"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#1e874b"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Новый стиль для кнопки сортировки -->
+        <Style x:Key="SortButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#bdc3c7"/>
+            <Setter Property="Margin" Value="5,0,0,0"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                        Background="{TemplateBinding Background}" 
+                        CornerRadius="6" 
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" 
+                                        VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#f8f9fa"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3498db"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="ActiveSortButtonStyle" TargetType="Button" BasedOn="{StaticResource SortButtonStyle}">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#2980b9"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                    <Setter Property="BorderBrush" Value="#21618c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Обновленный стиль для кнопки выбора номера -->
+        <Style x:Key="RoomSelectionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#27ae60"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                        Background="{TemplateBinding Background}" 
+                        CornerRadius="8" 
+                        BorderThickness="2"
+                        BorderBrush="Transparent"
+                        Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" 
+                                        VerticalAlignment="Center"/>
+                                <!-- Эффект глянцевости -->
+                                <Border Background="White" Opacity="0.2" 
+                                CornerRadius="6" 
+                                Height="20"
+                                VerticalAlignment="Top"
+                                Margin="4,2,4,0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#219653"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#1e874b"/>
+                                <Setter TargetName="border" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.02" ScaleY="1.02"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1e874b"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#27ae60"/>
+                                <Setter TargetName="border" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Обновленный стиль для выбранной кнопки -->
+        <Style x:Key="SelectedRoomButtonStyle" TargetType="Button" BasedOn="{StaticResource RoomSelectionButtonStyle}">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="BorderBrush" Value="#2980b9"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                    <Setter Property="BorderBrush" Value="#21618c"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#21618c"/>
+                    <Setter Property="BorderBrush" Value="#3498db"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        
+
+        <Style x:Key="InputFieldStyle" TargetType="StackPanel">
+            <Setter Property="Margin" Value="10,0,10,0"/>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <Style x:Key="InputControlStyle" TargetType="Control">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        
+        
+
+        <Style x:Key="TextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+
+        <Style x:Key="ServiceButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                        CornerRadius="5" 
+                        Width="30" Height="30">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                    VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#21618c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RoomCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="15" ShadowDepth="3" Opacity="0.1"/>
+
+        <LinearGradientBrush x:Key="RoomCardGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#667eea" Offset="0"/>
+            <GradientStop Color="#764ba2" Offset="1"/>
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="SemiTransparentBlack" Color="#B3000000"/>
+
+        <!-- В DataTemplate для услуг -->
+        <DataTemplate x:Key="ServiceTemplate">
+            <Border Padding="15" 
+            BorderBrush="#f1f2f6" 
+            BorderThickness="0,0,0,1"
+            Background="Transparent">
+                <Grid HorizontalAlignment="Stretch">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="120"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Название услуги и цена -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                        <TextBlock Text="{Binding Name}" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2c3e50"
+                           FontSize="14"/>
+                        <TextBlock Text="{Binding Cost, StringFormat='{}{0} руб./шт'}" 
+                           Foreground="#3498db" 
+                           FontSize="12"/>
+                    </StackPanel>
+
+                    <!-- Кнопки управления количеством -->
+                    <StackPanel Grid.Column="1" 
+                        Orientation="Horizontal" 
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center">
+                        <!-- Кнопка минус -->
+                        <Button Content="➖"
+                        Command="{Binding DataContext.DecreaseServiceQuantityCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                        CommandParameter="{Binding}"
+                        Style="{StaticResource ServiceButtonStyle}"
+                        Width="30" Height="30"
+                        Margin="0,0,10,0"/>
+
+                        <!-- Количество -->
+                        <Border Background="#f8f9fa" 
+                        CornerRadius="5"
+                        BorderBrush="#e1e8ed"
+                        BorderThickness="1"
+                        Width="40" Height="30"
+                        VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Quantity}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               FontWeight="SemiBold"
+                               Foreground="#2c3e50"/>
+                        </Border>
+
+                        <!-- Кнопка плюс -->
+                        <Button Content="➕"
+                        Command="{Binding DataContext.IncreaseServiceQuantityCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                        CommandParameter="{Binding}"
+                        Style="{StaticResource ServiceButtonStyle}"
+                        Width="30" Height="30"
+                        Margin="10,0,0,0"/>
+                    </StackPanel>
+
+                    <!-- Сумма - ИСПРАВЛЕНО: используем ServiceTotalCost вместо TotalCost -->
+                    <StackPanel Grid.Column="2" 
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Right">
+                        <TextBlock Text="Сумма:" 
+                           Foreground="#7f8c8d"
+                           FontSize="11"
+                           Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding ServiceTotalCost, StringFormat='{}{0} руб.'}" 
+                           FontWeight="SemiBold"
+                           Foreground="#27ae60"
+                           FontSize="13"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <!-- DataTemplate для комнат -->
+        <DataTemplate x:Key="RoomTemplate">
+            <Border Style="{StaticResource RoomCardStyle}" 
+            Effect="{StaticResource CardShadow}">
+                <!-- Добавляем InputBindings для обработки кликов -->
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" 
+                          Command="{Binding DataContext.SelectRoomTypeCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                          CommandParameter="{Binding}"/>
+                </Border.InputBindings>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="200"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Фото номера -->
+                    <Border Grid.Column="0" 
+                    CornerRadius="10,0,0,10"
+                    Height="180">
+                        <Image Source="{Binding Photo}"
+                       Stretch="UniformToFill"/>
+                    </Border>
+
+                    <!-- Информация о номере -->
+                    <StackPanel Grid.Column="1" Margin="20">
+                        <TextBlock Text="{Binding ComfortName}" 
+                           FontWeight="Bold" 
+                           FontSize="18"
+                           Foreground="#2c3e50"
+                           Margin="0,0,0,10"/>
+
+                        <!-- Описание -->
+                        <TextBlock Text="{Binding Description}" 
+                           Foreground="#7f8c8d" 
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,15"
+                           MaxHeight="40"
+                           TextTrimming="CharacterEllipsis"/>
+
+                        <!-- Характеристики -->
+                        <WrapPanel Margin="0,0,0,15">
+                            <Border Background="#e8f4fd" 
+                            CornerRadius="12" 
+                            Padding="8,4" 
+                            Margin="0,0,8,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="👥" FontSize="10" Margin="0,0,4,0"/>
+                                    <TextBlock Text="{Binding CapacityName}" 
+                                       Foreground="#3498db" 
+                                       FontSize="11"
+                                       FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Стоимость и выбор -->
+                    <Border Grid.Column="2" 
+                    Background="#f8f9fa" 
+                    CornerRadius="0,10,10,0"
+                    Padding="20">
+                        <StackPanel VerticalAlignment="Center">
+                            <!-- Стоимость за ночь -->
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Стоимость за ночь:" 
+                                  Foreground="#7f8c8d" 
+                                  FontSize="12"
+                                  Margin="0,0,0,5"/>
+                                <TextBlock Text="{Binding Cost, StringFormat='{}{0} руб.'}" 
+                                  FontWeight="Bold" 
+                                  FontSize="20"
+                                  Foreground="#3498db"/>
+                            </StackPanel>
+
+                            <!-- Итоговая сумма -->
+                            <StackPanel Margin="0,0,0,15">
+                                <TextBlock Text="Итоговая сумма:" 
+                                  Foreground="#7f8c8d" 
+                                  FontSize="12"
+                                  Margin="0,0,0,5"/>
+                                <TextBlock Text="{Binding TotalForStay, StringFormat='{}{0:N0} руб.'}" 
+                                  FontWeight="Bold" 
+                                  FontSize="16"
+                                  Foreground="#27ae60"/>
+                            </StackPanel>
+
+                            <!-- Кнопка выбора с триггером -->
+                            <Button Command="{Binding DataContext.SelectRoomCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                            CommandParameter="{Binding}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource RoomSelectionButtonStyle}">
+                                        <Setter Property="Content" Value="✅ Выбрать номер"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Background" Value="#3498db"/>
+                                                <Setter Property="BorderBrush" Value="#2980b9"/>
+                                                <Setter Property="Content" Value="✓ Выбран"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel Margin="20">
+
+            <!-- Форма поиска -->
+            <Border Style="{StaticResource CardStyle}" Effect="{StaticResource CardShadow}">
+                <StackPanel>
+                    <TextBlock Text="📅 Даты проживания" 
+                              Style="{StaticResource SectionHeaderStyle}"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Дата заезда -->
+                        <StackPanel Grid.Column="0" Style="{StaticResource InputFieldStyle}">
+                            <TextBlock Text="Дата заезда *" Style="{StaticResource LabelStyle}"/>
+                            <DatePicker x:Name="ArrivalDatePicker" 
+                                       SelectedDate="{Binding ArrivalDate}"
+                                       Style="{StaticResource InputControlStyle}"/>
+                        </StackPanel>
+
+                        <!-- Дата выезда -->
+                        <StackPanel Grid.Column="1" Style="{StaticResource InputFieldStyle}">
+                            <TextBlock Text="Дата выезда *" Style="{StaticResource LabelStyle}"/>
+                            <DatePicker x:Name="DepartureDatePicker" 
+                                       SelectedDate="{Binding DepartureDate}"
+                                       Style="{StaticResource InputControlStyle}"/>
+                        </StackPanel>
+
+                        <!-- Количество гостей -->
+                        <StackPanel Grid.Column="2" Style="{StaticResource InputFieldStyle}">
+                            <TextBlock Text="👥 Количество гостей *" Style="{StaticResource LabelStyle}"/>
+                            <ComboBox x:Name="GuestsComboBox" 
+                                     ItemsSource="{Binding GuestOptions}"
+                                     SelectedValue="{Binding SelectedGuests}"
+                                     Style="{StaticResource InputControlStyle}">
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- Кнопка поиска -->
+                        <StackPanel Grid.Column="3" Style="{StaticResource InputFieldStyle}" 
+                                   VerticalAlignment="Bottom">
+                            <Button Content="🔍 Найти номер" 
+                                   Command="{Binding SearchRoomsCommand}"
+                                   Style="{StaticResource PrimaryButtonStyle}"
+                                   Height="45" 
+                                   MinWidth="120"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Информация о выборе -->
+                    <TextBlock Text="{Binding DateInfoText}" 
+                              Foreground="#7f8c8d" FontSize="12"
+                              Margin="0,15,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Результаты поиска -->
+            <StackPanel x:Name="SearchResultsPanel" 
+                       Visibility="{Binding IsSearchResultsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                <!-- Заголовок и сортировка -->
+                <Border Style="{StaticResource CardStyle}" Effect="{StaticResource CardShadow}" 
+                       Padding="20" Margin="0,0,0,15">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="🏨 Доступные номера" 
+                                  Style="{StaticResource SectionHeaderStyle}" 
+                                  Margin="0"/>
+
+                        <!-- Кнопки сортировки -->
+                        <!-- Кнопки сортировки -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock Text="Сортировка:" 
+               Foreground="#7f8c8d" 
+               VerticalAlignment="Center"
+               Margin="0,0,10,0"/>
+
+                            <Button Content="{Binding SortButtonText}" 
+           Command="{Binding ChangeSortCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SortButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SortButtonStyleName}" Value="ActiveSortButtonStyle">
+                                                <Setter Property="Background" Value="#3498db"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                                <Setter Property="BorderBrush" Value="#2980b9"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Список номеров -->
+                <ItemsControl ItemsSource="{Binding AvailableRooms}"
+                              ItemTemplate="{StaticResource RoomTemplate}">
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Margin" Value="0,0,0,20"/>
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                </ItemsControl>
+
+                <!-- Дополнительные услуги -->
+                <Border Style="{StaticResource CardStyle}" Effect="{StaticResource CardShadow}" 
+                        Margin="0,20,0,0">
+                    <StackPanel>
+                        <TextBlock Text="⭐ Дополнительные услуги" 
+                                   Style="{StaticResource SectionHeaderStyle}"/>
+
+                        <TextBlock Text="Выберите дополнительные услуги для вашего проживания:" 
+                                   Foreground="#7f8c8d" FontSize="13"
+                                   Margin="0,0,0,15"/>
+
+                        <ListView ItemsSource="{Binding Services}"
+                                  ItemTemplate="{StaticResource ServiceTemplate}"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  BorderThickness="0"
+                                  HorizontalContentAlignment="Stretch">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+
+                <!-- Итоговая сумма и подтверждение -->
+                <Border Style="{StaticResource CardStyle}" Effect="{StaticResource CardShadow}" 
+                       Margin="0,20,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="💰 Итоговая сумма" 
+                                      FontWeight="SemiBold" 
+                                      FontSize="16"
+                                      Margin="0,0,0,8"/>
+
+                            <!-- Информация о скидке -->
+                            <StackPanel Orientation="Horizontal" 
+                                       Margin="0,0,0,5"
+                                       Visibility="{Binding IsDiscountVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="🎁 Ваша скидка: " 
+                                          Foreground="#7f8c8d"
+                                          FontSize="13"/>
+                                <TextBlock Text="{Binding DiscountInfo}" 
+                                          Foreground="#27ae60"
+                                          FontWeight="SemiBold"
+                                          FontSize="13"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding TotalAmountText}" 
+                                      FontSize="24" FontWeight="Bold"
+                                      Foreground="#27ae60"/>
+
+                            <TextBlock Text="{Binding StayInfoText}" 
+                                      Foreground="#7f8c8d" FontSize="12"
+                                      Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="1" 
+                               Content="✅ Подтвердить бронирование" 
+                               Command="{Binding ConfirmBookingCommand}"
+                               Style="{StaticResource SuccessButtonStyle}"
+                               Height="50" 
+                               Padding="30,0"
+                               FontSize="14"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Сообщение о отсутствии номеров -->
+            <Border Style="{StaticResource CardStyle}"
+                   Effect="{StaticResource CardShadow}"
+                   Visibility="{Binding IsNoRoomsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Viewbox Width="80" Height="80" Margin="0,0,0,15">
+                        <TextBlock Text="🔍" 
+                                  HorizontalAlignment="Center" 
+                                  VerticalAlignment="Center"/>
+                    </Viewbox>
+                    <TextBlock Text="Нет доступных номеров" 
+                              FontSize="18" FontWeight="SemiBold"
+                              Foreground="#2c3e50"
+                              HorizontalAlignment="Center" 
+                              Margin="0,0,0,10"/>
+                    <TextBlock Text="Попробуйте изменить даты, количество гостей или тип номера" 
+                              FontSize="13"
+                              Foreground="#7f8c8d"
+                              HorizontalAlignment="Center" 
+                              TextAlignment="Center"
+                              TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,356 @@
+﻿<Page x:Class="_1.Admin.AdminBookingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="clr-namespace:_1.Admin.ViewModels"
+      Title="Бронирование номеров - Администратор">
+
+
+    <Page.Resources>
+        <!-- Стили для страницы бронирований -->
+        <Style x:Key="ModernCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.1"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#21618c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="IconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTip" Value="Забронировать"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#ecf0f1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль для DataGrid -->
+        <Style x:Key="ClientsDataGridStyle" TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="#f8f9fa"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- Стиль для заголовков колонок -->
+        <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#f8f9fa"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Панель поиска -->
+        <Border Grid.Row="0" 
+                Style="{StaticResource ModernCardStyle}"
+                Padding="20"
+                Margin="0,0,0,15">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Заголовок -->
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="4"
+                          Text="Бронирование номера для клиента"
+                          FontSize="18"
+                          FontWeight="Bold"
+                          Foreground="#2c3e50"
+                          Margin="0,0,0,10"/>
+
+                <!-- Дата заезда -->
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
+                    <TextBlock Text="Дата заезда" 
+                              Foreground="#7f8c8d"
+                              FontSize="12"
+                              Margin="0,0,0,3"/>
+                    <DatePicker SelectedDate="{Binding ArrivalDate, UpdateSourceTrigger=PropertyChanged}"
+                               FontSize="12"
+                               Padding="8"
+                               Height="36"/>
+                </StackPanel>
+
+                <!-- Дата выезда -->
+                <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,8,0">
+                    <TextBlock Text="Дата выезда" 
+                              Foreground="#7f8c8d"
+                              FontSize="12"
+                              Margin="0,0,0,3"/>
+                    <DatePicker SelectedDate="{Binding DepartureDate, UpdateSourceTrigger=PropertyChanged}"
+                               FontSize="12"
+                               Padding="8"
+                               Height="36"/>
+                </StackPanel>
+
+                <!-- Количество гостей -->
+                <StackPanel Grid.Row="1" Grid.Column="2" Margin="8,0,8,0">
+                    <TextBlock Text="Количество гостей" 
+                              Foreground="#7f8c8d"
+                              FontSize="12"
+                              Margin="0,0,0,3"/>
+                    <ComboBox ItemsSource="{Binding GuestsCountOptions}"
+                             SelectedItem="{Binding GuestsCount}"
+                             FontSize="12"
+                             Padding="8"
+                             Height="36">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Кнопка поиска -->
+                <Button Grid.Row="1" Grid.Column="3"
+                       Content="🔍 Найти"
+                       Style="{StaticResource PrimaryButtonStyle}"
+                       Command="{Binding SearchRoomsCommand}"
+                       Height="30"
+                       Padding="15,5"
+                       FontSize="12"
+                       VerticalAlignment="Bottom"/>
+            </Grid>
+        </Border>
+
+        <!-- Результаты поиска -->
+        <Border Grid.Row="1" 
+                Style="{StaticResource ModernCardStyle}"
+                Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок результатов -->
+                <Border Grid.Row="0" 
+                        Background="#f8f9fa" 
+                        Padding="15,12"
+                        CornerRadius="12,12,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                  Text="Доступные номера"
+                                  FontSize="14"
+                                  FontWeight="Bold"
+                                  Foreground="#2c3e50"/>
+
+                        <TextBlock Text="{Binding ResultsCount}"
+                                  Grid.Column="1"
+                                  Foreground="#7f8c8d"
+                                  FontSize="12"/>
+                    </Grid>
+                </Border>
+
+                <!-- Таблица номеров -->
+                <DataGrid x:Name="dgAvailableRooms"
+                         Grid.Row="1"
+                         ItemsSource="{Binding AvailableRooms}"
+                         SelectedItem="{Binding SelectedRoom}"
+                         Style="{StaticResource ClientsDataGridStyle}"
+                         RowHeight="35"
+                         VerticalGridLinesBrush="Transparent"
+                         HorizontalGridLinesBrush="Transparent">
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Номер" 
+                                           Binding="{Binding Number}" 
+                                           Width="60">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="10,0,0,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+                                       BasedOn="{StaticResource DataGridColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Этаж" 
+                                           Binding="{Binding Floor}" 
+                                           Width="50">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+                                       BasedOn="{StaticResource DataGridColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Тип" 
+                                           Binding="{Binding TypeName}" 
+                                           Width="100">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+                                       BasedOn="{StaticResource DataGridColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Комфорт" 
+                                           Binding="{Binding ComfortLevel}" 
+                                           Width="80">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+                                       BasedOn="{StaticResource DataGridColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Вместимость" 
+                                           Binding="{Binding Capacity}" 
+                                           Width="80">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+                                       BasedOn="{StaticResource DataGridColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Стоимость" 
+                   Binding="{Binding Cost, StringFormat={}{0}₽}" 
+                   Width="90">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+               BasedOn="{StaticResource DataGridColumnHeaderStyle}">
+                                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.HeaderStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Описание" 
+                                           Binding="{Binding Description}" 
+                                           Width="*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+                                       BasedOn="{StaticResource DataGridColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTemplateColumn Header="" Width="50">
+                            <DataGridTemplateColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" 
+                                       BasedOn="{StaticResource DataGridColumnHeaderStyle}"/>
+                            </DataGridTemplateColumn.HeaderStyle>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource IconButtonStyle}"
+                                            ToolTip="Забронировать"
+                                            Command="{Binding DataContext.BookRoomCommand, 
+                                                     RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                            CommandParameter="{Binding}">
+                                        <Viewbox Width="20" Height="20">
+                                            <TextBlock Text="📅" 
+                                                      FontSize="14"
+                                                      Foreground="#27ae60"/>
+                                        </Viewbox>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

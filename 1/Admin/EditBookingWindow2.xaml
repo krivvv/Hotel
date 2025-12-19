@@ -1,0 +1,550 @@
+﻿<Window x:Class="_1.Admin.EditBookingWindow2"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:_1.Admin.ViewModels"
+        mc:Ignorable="d"
+        Title="Редактирование бронирования" 
+        Height="650" 
+        Width="850"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#f8f9fa">
+
+    <Window.Resources>
+        <!-- Стили для кнопок -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#4CAF50"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="6" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#45a049"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#3d8b40"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#f44336"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#da190b"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#ba160a"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль для количества услуг -->
+        <Style x:Key="CountButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Background" Value="#e0e0e0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#bdbdbd"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#d5d5d5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль для TextBlock стоимости -->
+        <Style x:Key="CostTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Стиль для заголовков групп -->
+        <Style x:Key="GroupHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+
+        <Style x:Key="InactiveServiceStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9e9e9e"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20">
+
+                <!-- Заголовок окна -->
+                <Border Background="#2c3e50" 
+                        CornerRadius="8"
+                        Padding="15"
+                        Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="Редактирование бронирования" 
+                                   FontSize="20" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Информация о скидке -->
+                <Border Background="#e8f5e9" 
+                        BorderBrush="#4CAF50"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="15"
+                        Margin="0,0,0,20"
+                        Visibility="{Binding IsDiscountVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="🎯 " FontSize="16" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DiscountText}" 
+                                   FontWeight="Bold" 
+                                   Foreground="#2e7d32"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Информация о бронировании -->
+                <Border Background="White" 
+                        BorderBrush="#e0e0e0" 
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="0,0,0,20">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="Информация о бронировании" 
+                                   Style="{StaticResource GroupHeaderStyle}"/>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Номер -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" 
+                                       Text="Номер:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="0,0,10,10"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" 
+                                       Text="{Binding RoomInfo}"
+                                       Margin="0,0,20,10"/>
+
+                            <!-- Статус -->
+                            <TextBlock Grid.Row="0" Grid.Column="2" 
+                                       Text="Статус:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="10,0,10,10"/>
+                            <Border Grid.Row="0" Grid.Column="3" 
+                                    CornerRadius="4"
+                                    Padding="6,3"
+                                    Margin="0,0,0,10">
+                                <Border.Resources>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Подтверждено">
+                                                <Setter Property="Background" Value="#e8f5e9"/>
+                                                <Setter Property="BorderBrush" Value="#4CAF50"/>
+                                                <Setter Property="BorderThickness" Value="1"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Активно">
+                                                <Setter Property="Background" Value="#fff3e0"/>
+                                                <Setter Property="BorderBrush" Value="#ff9800"/>
+                                                <Setter Property="BorderThickness" Value="1"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Завершено">
+                                                <Setter Property="Background" Value="#f5f5f5"/>
+                                                <Setter Property="BorderBrush" Value="#9e9e9e"/>
+                                                <Setter Property="BorderThickness" Value="1"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Отменено">
+                                                <Setter Property="Background" Value="#ffebee"/>
+                                                <Setter Property="BorderBrush" Value="#f44336"/>
+                                                <Setter Property="BorderThickness" Value="1"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Resources>
+                                <TextBlock Text="{Binding Status}" 
+                                           FontWeight="SemiBold"/>
+                            </Border>
+
+                            <!-- Даты -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" 
+                                       Text="Даты:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="0,0,10,10"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" 
+                                       Text="{Binding DateRange}"
+                                       Margin="0,0,20,10"/>
+
+                            <!-- Гости -->
+                            <TextBlock Grid.Row="1" Grid.Column="2" 
+                                       Text="Гости:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="10,0,10,10"/>
+                            <TextBlock Grid.Row="1" Grid.Column="3" 
+                                       Text="{Binding GuestInfo}"
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Этаж -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" 
+                                       Text="Этаж:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="0,0,10,10"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" 
+                                       Text="{Binding Floor}"
+                                       Margin="0,0,20,10"/>
+
+                            <!-- Тип номера -->
+                            <TextBlock Grid.Row="2" Grid.Column="2" 
+                                       Text="Тип номера:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="10,0,10,10"/>
+                            <TextBlock Grid.Row="2" Grid.Column="3" 
+                                       Text="{Binding RoomType}"
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Клиент -->
+                            <TextBlock Grid.Row="3" Grid.Column="0" 
+                                       Text="Клиент:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="0,0,10,0"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" 
+                                       Text="{Binding ClientName}"
+                                       Margin="0,0,20,0"/>
+
+                            <!-- Телефон -->
+                            <TextBlock Grid.Row="3" Grid.Column="2" 
+                                       Text="Телефон:" 
+                                       FontWeight="SemiBold" 
+                                       Margin="10,0,10,0"/>
+                            <TextBlock Grid.Row="3" Grid.Column="3" 
+                                       Text="{Binding Phone}"
+                                       Margin="0,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Дополнительные услуги -->
+                <Border Background="White" 
+                        BorderBrush="#e0e0e0" 
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="0,0,0,20">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="Дополнительные услуги" 
+                                   Style="{StaticResource GroupHeaderStyle}"/>
+
+                        <ListView ItemsSource="{Binding Services}"
+                                  Height="200"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  BorderThickness="0"
+                                  Background="Transparent">
+                            <ListView.View>
+                                <GridView>
+                                    <!-- В ListView измените шаблон для имени услуги -->
+                                    <GridViewColumn Header="Услуга" Width="200">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Name}" 
+                       VerticalAlignment="Center"
+                       FontSize="13">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                                    <Setter Property="Foreground" Value="#9e9e9e"/>
+                                                                    <Setter Property="FontStyle" Value="Italic"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+
+                                    <GridViewColumn Header="Стоимость" Width="100">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Cost, StringFormat={}{0}₽}" 
+                                                           VerticalAlignment="Center"
+                                                           Style="{StaticResource CostTextStyle}"
+                                                           FontSize="13"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+
+                                    <GridViewColumn Header="Со скидкой" Width="120">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding DiscountedCost, StringFormat={}{0}₽}" 
+                                                           VerticalAlignment="Center"
+                                                           Style="{StaticResource CostTextStyle}"
+                                                           Foreground="#4CAF50"
+                                                           FontSize="13"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Количество" Width="120">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <!-- Кнопки для количества услуг -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <!-- Кнопка "-" - активна всегда когда количество > 0 -->
+                                                    <Button Content="-"
+            Command="{Binding DataContext.DecreaseServiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+            CommandParameter="{Binding}"
+            ToolTip="Уменьшить количество">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Width" Value="28"/>
+                                                                <Setter Property="Height" Value="28"/>
+                                                                <Setter Property="FontSize" Value="16"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                                <Setter Property="Background" Value="#e0e0e0"/>
+                                                                <Setter Property="BorderThickness" Value="1"/>
+                                                                <Setter Property="BorderBrush" Value="#bdbdbd"/>
+                                                                <Setter Property="Cursor" Value="Hand"/>
+                                                                <Setter Property="IsEnabled" Value="False"/>
+                                                                <Style.Triggers>
+                                                                    <!-- Кнопка активна когда количество > 0 -->
+                                                                    <DataTrigger Binding="{Binding Count}" Value="0">
+                                                                        <Setter Property="IsEnabled" Value="False"/>
+                                                                        <Setter Property="ToolTip" Value="Количество уже равно 0"/>
+                                                                    </DataTrigger>
+                                                                    <!-- Если количество > 0 -->
+                                                                    <Trigger Property="IsEnabled" Value="False">
+                                                                        <Trigger.EnterActions>
+                                                                            <BeginStoryboard>
+                                                                                <Storyboard>
+                                                                                    <BooleanAnimationUsingKeyFrames Storyboard.TargetProperty="IsEnabled">
+                                                                                        <DiscreteBooleanKeyFrame KeyTime="0:0:0" Value="True"/>
+                                                                                    </BooleanAnimationUsingKeyFrames>
+                                                                                </Storyboard>
+                                                                            </BeginStoryboard>
+                                                                        </Trigger.EnterActions>
+                                                                    </Trigger>
+                                                                    <!-- Для удаленных услуг другая подсказка -->
+                                                                    <MultiDataTrigger>
+                                                                        <MultiDataTrigger.Conditions>
+                                                                            <Condition Binding="{Binding Count}" Value="0"/>
+                                                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                                                        </MultiDataTrigger.Conditions>
+                                                                        <Setter Property="ToolTip" Value="Услуга удалена - можно только снять"/>
+                                                                    </MultiDataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+
+                                                    <!-- Количество -->
+                                                    <TextBlock Text="{Binding Count}" 
+               Width="40" 
+               TextAlignment="Center" 
+               VerticalAlignment="Center"
+               Margin="5,0" 
+               FontWeight="Bold"
+               FontSize="14"/>
+
+                                                    <!-- Кнопка "+" - активна только для активных услуг -->
+                                                    <Button Content="+"
+            Command="{Binding DataContext.IncreaseServiceCommand, 
+                     RelativeSource={RelativeSource AncestorType=Window}}"
+            CommandParameter="{Binding}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Width" Value="28"/>
+                                                                <Setter Property="Height" Value="28"/>
+                                                                <Setter Property="FontSize" Value="16"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                                <Setter Property="Background" Value="#e0e0e0"/>
+                                                                <Setter Property="BorderThickness" Value="1"/>
+                                                                <Setter Property="BorderBrush" Value="#bdbdbd"/>
+                                                                <Setter Property="Cursor" Value="Hand"/>
+                                                                <Setter Property="ToolTip" Value="Увеличить количество"/>
+                                                                <Setter Property="IsEnabled" Value="True"/>
+                                                                <Style.Triggers>
+                                                                    <!-- Для неактивных услуг -->
+                                                                    <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                                        <Setter Property="IsEnabled" Value="False"/>
+                                                                        <Setter Property="ToolTip" Value="Услуга удалена - увеличение невозможно"/>
+                                                                        <Setter Property="Background" Value="#f5f5f5"/>
+                                                                        <Setter Property="Foreground" Value="#9e9e9e"/>
+                                                                    </DataTrigger>
+                                                                    <!-- При наведении -->
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Background" Value="#d5d5d5"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+
+                                    <GridViewColumn Header="Итого" Width="120">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding TotalDiscountedCost, StringFormat={}{0}₽}" 
+                                                           VerticalAlignment="Center"
+                                                           Style="{StaticResource CostTextStyle}"
+                                                           FontSize="13"/>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+
+                <!-- Стоимость -->
+                <Border Background="White" 
+                        BorderBrush="#e0e0e0" 
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="0,0,0,20">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="Расчет стоимости" 
+                                   Style="{StaticResource GroupHeaderStyle}"/>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Стоимость номера -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" 
+                                       Text="Стоимость номера:" 
+                                       FontWeight="SemiBold"
+                                       FontSize="13"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" 
+                                       Text="{Binding RoomCostText}"
+                                       FontWeight="SemiBold"
+                                       FontSize="13"/>
+
+                            <!-- Стоимость услуг -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" 
+                                       Text="Стоимость услуг:" 
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       Margin="0,5,0,0"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" 
+                                       Text="{Binding ServicesCostText}"
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       Margin="0,5,0,0"/>
+
+                            <!-- Скидка -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" 
+                                       Text="{Binding DiscountLabelText}" 
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       Margin="0,5,0,0"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" 
+                                       Text="{Binding DiscountAmountText}"
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       Foreground="#4CAF50"
+                                       Margin="0,5,0,0"/>
+
+                            <!-- Разделитель -->
+                            <Rectangle Grid.Row="3" Grid.ColumnSpan="2" 
+                                       Height="1" 
+                                       Fill="#e0e0e0" 
+                                       Margin="0,10,0,10"/>
+                        </Grid>
+
+                        <!-- Итоговая стоимость -->
+                        <Border Background="#f5f5f5" 
+                                CornerRadius="6"
+                                Padding="15">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="Итоговая стоимость:" 
+                                           FontWeight="Bold" 
+                                           FontSize="16"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding TotalCostText}" 
+                                           FontWeight="Bold" 
+                                           FontSize="16"
+                                           Foreground="#4CAF50"/>
+                            </Grid>
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+
+                <!-- Кнопки -->
+                <Border Background="White" 
+                        BorderBrush="#e0e0e0" 
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="15">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="💾 Сохранить изменения" 
+                                Width="200"
+                                Height="40"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding SaveCommand}"/>
+
+                        <Button Content="❌ Отмена" 
+                                Width="120"
+                                Height="40"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Command="{Binding CancelCommand}"
+                                Margin="10,0,0,0"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

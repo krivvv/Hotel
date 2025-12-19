@@ -1,0 +1,722 @@
+﻿<Page x:Class="_1.Admin.TypeRoomsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:_1.Admin.ViewModels"
+      mc:Ignorable="d" 
+      d:DesignHeight="700" d:DesignWidth="1200"
+      Title="Управление типами номеров">
+
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
+        <!-- Стили для страницы типов номеров -->
+        <Style x:Key="ModernCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.1"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#21618c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#3498db"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#3498db"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#ecf0f1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DangerButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#e74c3c"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#c0392b"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7f8c8d"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="SearchTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#3498db"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="border" 
+                                    Background="{TemplateBinding Background}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0" 
+                                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
+                                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                    Margin="{TemplateBinding Padding}"/>
+                                    <Path Grid.Column="1" 
+                                          Data="M7,10L12,15L17,10H7Z" 
+                                          Fill="#7f8c8d"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          Stretch="Uniform"
+                                          Width="12"
+                                          Height="12"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3498db"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3498db"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#f5f7fa">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и статистика -->
+        <Border Grid.Row="0" 
+                Style="{StaticResource ModernCardStyle}"
+                Padding="25"
+                Margin="20,20,20,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Левая часть: Заголовок и статистика -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Типы номеров" 
+                               Style="{StaticResource HeaderTextStyle}"
+                               FontSize="24"/>
+                    <TextBlock Text="Управление типами номеров отеля"
+                               Style="{StaticResource CaptionTextStyle}"
+                               Margin="0,5,0,0"/>
+
+                    <!-- Статистика -->
+                    <StackPanel Orientation="Horizontal" Margin="0,15,0,0">
+                        <Border Style="{StaticResource ModernCardStyle}"
+                                Background="#3498db"
+                                Padding="15,10"
+                                Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding TotalTypes}" 
+                                           Foreground="White" 
+                                           FontSize="20"
+                                           FontWeight="Bold"/>
+                                <TextBlock Text="Всего типов" 
+                                           Foreground="#ecf0f1" 
+                                           FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource ModernCardStyle}"
+                                Background="#27ae60"
+                                Padding="15,10"
+                                Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding ActiveTypes}" 
+                                           Foreground="White" 
+                                           FontSize="20"
+                                           FontWeight="Bold"/>
+                                <TextBlock Text="Активных" 
+                                           Foreground="#ecf0f1" 
+                                           FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource ModernCardStyle}"
+                                Background="#e67e22"
+                                Padding="15,10"
+                                Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding TotalRooms}" 
+                                           Foreground="White" 
+                                           FontSize="20"
+                                           FontWeight="Bold"/>
+                                <TextBlock Text="Всего номеров" 
+                                           Foreground="#ecf0f1" 
+                                           FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Правая часть: Кнопки действий -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="➕ Добавить тип"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding AddTypeCommand}"
+                            Padding="15,10"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент с поиском и списком -->
+        <Border Grid.Row="1" 
+                Style="{StaticResource ModernCardStyle}"
+                Padding="0"
+                Margin="20,10,20,20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Панель поиска и фильтров -->
+                <Border Grid.Row="0" 
+                        Background="#f8f9fa" 
+                        Padding="20"
+                        CornerRadius="12,12,0,0"
+                        BorderThickness="0,0,0,1"
+                        BorderBrush="#e1e8ed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Левая часть: Поиск и фильтры -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <Grid>
+                                <TextBox Width="350"
+                                         Padding="15"
+                                         FontSize="14"
+                                         Background="White"
+                                         BorderThickness="1"
+                                         BorderBrush="#e1e8ed"
+                                         Foreground="#7f8c8d"
+                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                                    <TextBox.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="4"/>
+                                        </Style>
+                                    </TextBox.Resources>
+                                    <TextBox.ToolTip>
+                                        <ToolTip Content="Поиск по названию типа, описанию, комфорту или вместимости"/>
+                                    </TextBox.ToolTip>
+                                </TextBox>
+
+                                <!-- Водяной знак (подсказка) -->
+                                <TextBlock IsHitTestVisible="False"
+                                           Text="Введите тип номера..."
+                                           Foreground="#95a5a6"
+                                           Margin="15,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Visibility="{Binding SearchText, Converter={StaticResource BoolToVisibility}, ConverterParameter=reverse}"/>
+                            </Grid>
+
+                            <ComboBox ItemsSource="{Binding FilterOptions}"
+                                      SelectedValue="{Binding SelectedFilter, Mode=TwoWay}"
+                                      SelectedValuePath="Tag"
+                                      DisplayMemberPath="Text"
+                                      Width="150"
+                                      Padding="10"
+                                      FontSize="14"
+                                      Background="White"
+                                      BorderThickness="1"
+                                      BorderBrush="#e1e8ed"
+                                      Margin="10,0,0,0"
+                                      HorizontalContentAlignment="Center">
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- Правая часть: Информация о количестве -->
+                        <StackPanel Grid.Column="1" 
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding CountInfo}"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Основной контент: Список типов номеров -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Левая панель: Список типов номеров -->
+                    <Border Grid.Column="0" 
+        Background="White"
+        BorderThickness="0,0,1,0"
+        BorderBrush="#e1e8ed">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Заголовок списка -->
+                            <Border Grid.Row="0" 
+                Background="#f8f9fa" 
+                Padding="15"
+                BorderThickness="0,0,0,1"
+                BorderBrush="#e1e8ed">
+                                <TextBlock Text="Список типов номеров" 
+                       FontSize="16" 
+                       FontWeight="SemiBold"
+                       Foreground="#2c3e50"/>
+                            </Border>
+
+                            <!-- Список типов -->
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ListBox ItemsSource="{Binding FilteredTypeRooms}"
+                     SelectedItem="{Binding SelectedTypeRoom, Mode=TwoWay}"
+                     Background="White"
+                     BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="10" 
+                                Padding="15" 
+                                CornerRadius="8"
+                                Background="White"
+                                BorderBrush="#e1e8ed" 
+                                BorderThickness="1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Иконка типа -->
+                                                    <Border Grid.Column="0" 
+                                        Width="40" 
+                                        Height="40"
+                                        CornerRadius="4"
+                                        Background="#e3f2fd"
+                                        Margin="0,0,12,0">
+                                                        <Viewbox>
+                                                            <Path Data="M19,7H11V11H19V7M11,13H19V17H11V13M4,3H20C21.1,3 22,3.9 22,5V19C22,20.1 21.1,21 20,21H4C2.9,21 2,20.1 2,19V5C2,3.9 2.9,3 4,3Z" 
+                                              Fill="#3498db" 
+                                              Stretch="Uniform"/>
+                                                        </Viewbox>
+                                                    </Border>
+
+                                                    <!-- Информация о типе -->
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding FullName}" 
+                                               FontSize="14" 
+                                               FontWeight="SemiBold"
+                                               Foreground="#2c3e50"/>
+                                                        <TextBlock Text="{Binding CostDisplay}" 
+                                               FontSize="13" 
+                                               Foreground="#27ae60"
+                                               Margin="0,4,0,0"/>
+                                                        <TextBlock Text="{Binding RoomCount, StringFormat='Номеров: {0}'}" 
+                                               FontSize="11" 
+                                               Foreground="#7f8c8d"
+                                               Margin="0,2,0,0"/>
+                                                    </StackPanel>
+
+                                                    <!-- Статус -->
+                                                    <Border Grid.Column="2" 
+                                        Padding="6,2" 
+                                        CornerRadius="4"
+                                        VerticalAlignment="Center"
+                                        Margin="5,0,0,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="Активен">
+                                                                        <Setter Property="Background" Value="#27ae60"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="Удален">
+                                                                        <Setter Property="Background" Value="#e74c3c"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding Status}" 
+                                               FontSize="10" 
+                                               FontWeight="SemiBold"
+                                               Foreground="White"
+                                               HorizontalAlignment="Center"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <ContentPresenter/>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="#ecf0f1"/>
+                                                </Trigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#f8f9fa"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <!-- Правая панель: Детальная информация -->
+                    <Border Grid.Column="1" 
+                            Background="White">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Заголовок детальной информации -->
+                            <Border Grid.Row="0" 
+                                    Background="#f8f9fa" 
+                                    Padding="20"
+                                    BorderThickness="0,0,0,1"
+                                    BorderBrush="#e1e8ed">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DetailTitle}" 
+                                               FontSize="20" 
+                                               FontWeight="SemiBold"
+                                               Foreground="#2c3e50"/>
+                                    <TextBlock Text="{Binding DetailSubtitle}" 
+                                               FontSize="12" 
+                                               Foreground="#7f8c8d"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Основная информация -->
+                            <Grid Grid.Row="1" Margin="20,15,20,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Фото -->
+                                <Border Grid.Column="0" 
+        Width="180" 
+        Height="135"
+        CornerRadius="8"
+        Background="#f8f9fa"
+        BorderBrush="#e1e8ed" 
+        BorderThickness="1"
+        Margin="0,0,20,0">
+                                    <Grid>
+                                        <Image Source="{Binding TypeImage}" 
+               Stretch="UniformToFill">
+                                            <Image.Style>
+                                                <Style TargetType="Image">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasPhoto}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Image.Style>
+                                        </Image>
+
+                                        <!-- Блок "Нет фото" -->
+                                        <Border Background="#f8f9fa" 
+                CornerRadius="8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasPhoto}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <Viewbox Width="40" Height="40" Margin="0,0,0,5">
+                                                    <Path Data="M21,19V5C21,3.9 20.1,3 19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19M8.5,13.5L11,16.5L14.5,12L19,18H5L8.5,13.5Z" 
+                          Fill="#bdc3c7"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Нет фото"
+                           FontSize="11"
+                           Foreground="#95a5a6"
+                           HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Информация -->
+                                <StackPanel Grid.Column="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Уровень комфорта:" 
+                                                   FontSize="13" 
+                                                   Foreground="#7f8c8d"
+                                                   Margin="0,0,10,4"/>
+                                        <TextBlock Text="{Binding Comfort}" 
+                                                   Grid.Column="1"
+                                                   FontSize="13" 
+                                                   FontWeight="Medium"
+                                                   Foreground="#2c3e50"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Вместимость:" 
+                                                   FontSize="13" 
+                                                   Foreground="#7f8c8d"
+                                                   Margin="0,0,10,4"/>
+                                        <TextBlock Text="{Binding Capacity}" 
+                                                   Grid.Column="1"
+                                                   FontSize="13" 
+                                                   FontWeight="Medium"
+                                                   Foreground="#2c3e50"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Стоимость:" 
+                                                   FontSize="13" 
+                                                   Foreground="#7f8c8d"
+                                                   Margin="0,0,10,4"/>
+                                        <TextBlock Text="{Binding Cost}" 
+                                                   Grid.Column="1"
+                                                   FontSize="13" 
+                                                   FontWeight="Medium"
+                                                   Foreground="#27ae60"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Номеров:" 
+                                                   FontSize="13" 
+                                                   Foreground="#7f8c8d"
+                                                   Margin="0,0,10,4"/>
+                                        <TextBlock Text="{Binding RoomCount}" 
+                                                   Grid.Column="1"
+                                                   FontSize="13" 
+                                                   FontWeight="Medium"
+                                                   Foreground="#2c3e50"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Описание -->
+                            <Border Grid.Row="2" 
+                                    Margin="20,15,20,0"
+                                    Padding="15"
+                                    CornerRadius="6"
+                                    Background="#f8f9fa"
+                                    BorderBrush="#e1e8ed" 
+                                    BorderThickness="1">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <TextBlock Text="{Binding Description}" 
+                                               TextWrapping="Wrap"
+                                               FontSize="13"
+                                               Foreground="#2c3e50">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#2c3e50"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Description}" Value="">
+                                                        <Setter Property="Foreground" Value="#95a5a6"/>
+                                                        <Setter Property="FontStyle" Value="Italic"/>
+                                                        <Setter Property="Text" Value="Описание отсутствует"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </ScrollViewer>
+                            </Border>
+
+                            <!-- Кнопки действий -->
+                            <Border Grid.Row="3" 
+                                    Background="#f8f9fa" 
+                                    Padding="20"
+                                    Margin="0,20,0,0"
+                                    BorderThickness="0,1,0,0"
+                                    BorderBrush="#e1e8ed">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="✏️ Редактировать"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding EditTypeCommand}"
+                                            IsEnabled="{Binding IsTypeSelected}"/>
+
+                                    <Button Content="🗑️ Удалить"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Margin="10,0,0,0"
+                                            Command="{Binding DeleteTypeCommand}"
+                                            IsEnabled="{Binding IsActiveTypeSelected}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

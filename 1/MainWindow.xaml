@@ -1,0 +1,323 @@
+﻿<Window x:Class="_1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Система управления гостиницей" 
+        Height="800" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="#f5f6fa">
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="ShadowEffect" BlurRadius="10" ShadowDepth="2" Opacity="0.1"/>
+
+        <Style x:Key="ModernCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="Effect" Value="{StaticResource ShadowEffect}"/>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#21618c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SidebarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#ecf0f1"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,15"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#34495e"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActiveSidebarButtonStyle" BasedOn="{StaticResource SidebarButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#34495e"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Margin" Value="0,20,0,15"/>
+        </Style>
+
+        <Style x:Key="BodyTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7f8c8d"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="StatusBadgeStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Левая панель - Навигация -->
+        <Border Grid.Column="0" Background="#2c3e50">
+            <DockPanel>
+                <!-- Заголовок приложения -->
+                <Border DockPanel.Dock="Top" 
+                        Background="#1a252f" 
+                        Height="100" 
+                        Padding="25">
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="🏨" 
+                                      FontSize="28" 
+                                      Margin="0,0,12,0"/>
+                            <TextBlock Text="Гостиница" 
+                                      Foreground="White" 
+                                      FontSize="20" 
+                                      FontWeight="Bold"
+                                      FontFamily="Segoe UI"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Информация о пользователе -->
+                <Border DockPanel.Dock="Top" 
+                        Style="{StaticResource ModernCardStyle}"
+                        Background="#34495e"
+                        BorderThickness="0"
+                        Margin="20,20,20,10"
+                        Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Добро пожаловать!" 
+                                  Foreground="#ecf0f1" 
+                                  FontSize="14"
+                                  FontWeight="SemiBold"
+                                  FontFamily="Segoe UI"/>
+                        <TextBlock Text="{Binding UserName}" 
+                                  Foreground="#ecf0f1" 
+                                  FontSize="16"
+                                  FontWeight="Bold"
+                                  FontFamily="Segoe UI"
+                                  Margin="0,5,0,0"/>
+                        <Border Style="{StaticResource StatusBadgeStyle}"
+                                Background="{Binding RoleBadgeColor}"
+                                Margin="0,8,0,0"
+                                HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding UserRole}" 
+                                      Foreground="White" 
+                                      FontSize="10"
+                                      FontWeight="SemiBold"
+                                      FontFamily="Segoe UI"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Основная навигация -->
+                <ScrollViewer DockPanel.Dock="Top" 
+                              VerticalScrollBarVisibility="Auto"
+                              Background="Transparent">
+                    <StackPanel Margin="20,0,20,20">
+                        <!-- Меню клиента -->
+                        <StackPanel Visibility="{Binding ClientMenuVisibility}">
+                            <TextBlock Text="ОСНОВНОЕ МЕНЮ" 
+                                      Style="{StaticResource CaptionTextStyle}"
+                                      Foreground="#95a5a6"
+                                      FontWeight="SemiBold"
+                                      Margin="0,0,0,10"/>
+
+                            <Button Content="👤 Личный кабинет" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="personal"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="📅 Бронирование" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="book"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="📋 Мои бронирования" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="bookings"
+                                    Margin="0,2,0,2"/>
+
+                            <!-- Разделитель -->
+                            <Border Height="1" 
+                                    Background="#34495e" 
+                                    Margin="0,20,0,20"/>
+                        </StackPanel>
+
+                        <!-- Панель администратора -->
+                        <StackPanel Visibility="{Binding AdminMenuVisibility}">
+                            <TextBlock Text="АДМИНИСТРАТОР" 
+                                      Style="{StaticResource CaptionTextStyle}"
+                                      Foreground="#95a5a6"
+                                      FontWeight="SemiBold"
+                                      Margin="0,0,0,10"/>
+
+                            <Button Content="👥 Клиенты" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="clients"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="🏠 Номера" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="rooms"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="📊 Типы номеров" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="roomtypes"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="⚡ Услуги" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="services"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="📖 Бронирование" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="bookings_admin"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="📖 Все бронирования" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="bookings_admin2"
+                                    Margin="0,2,0,2"/>
+
+                            <Button Content="📈 Отчеты" 
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="reports"
+                                    Margin="0,2,0,20"/>
+                        </StackPanel>
+
+                        <!-- Кнопка выхода -->
+                        <Button Content="🚪 Выйти из системы" 
+                                Style="{StaticResource SidebarButtonStyle}"
+                                Foreground="#e74c3c"
+                                Command="{Binding LogoutCommand}"
+                                Margin="0,20,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Правая панель - Контент -->
+        <Grid Grid.Column="1" Background="#f8f9fa">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Верхняя панель -->
+            <Border Grid.Row="0" 
+                    Background="White" 
+                    Padding="30,20"
+                    CornerRadius="12"
+                    BorderBrush="#e1e8ed"
+                    BorderThickness="1"
+                    Effect="{StaticResource ShadowEffect}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Заголовок текущей страницы -->
+                    <StackPanel Grid.Column="0" Orientation="Vertical">
+                        <TextBlock Text="{Binding CurrentPageTitle}" 
+                                  Style="{StaticResource HeaderTextStyle}"/>
+                        <TextBlock Text="{Binding CurrentPageDescription}" 
+                                  Style="{StaticResource CaptionTextStyle}"
+                                  Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Основной контент -->
+            <Border Grid.Row="1" 
+                    Background="Transparent" 
+                    Margin="20">
+                <Frame x:Name="MainFrame" 
+                       NavigationUIVisibility="Hidden"
+                       BorderThickness="0"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,498 @@
+﻿<Page x:Class="_1.Admin.ReportsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.microsoft.com/expression/blend/2006"
+      xmlns:oxy="http://oxyplot.org/wpf"
+
+      Title="Отчеты" Height="726" Width="1115">
+
+    <Page.Resources>
+        <Style x:Key="ModernCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.1"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#3498db"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980b9"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#21618c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DangerButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#e74c3c"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#c0392b"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#96281b"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="SubHeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#34495e"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7f8c8d"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="LabelTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="StatValueTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="StatLabelTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7f8c8d"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <Style x:Key="TabItemHeaderStyle" TargetType="TabItem">
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border Name="Border" 
+                                Background="Transparent" 
+                                BorderThickness="0,0,0,3"
+                                BorderBrush="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter x:Name="ContentSite"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center"
+                                            ContentSource="Header"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="#3498db"/>
+                                <Setter TargetName="ContentSite" Property="TextBlock.Foreground" Value="#3498db"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#f8f9fa"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DatePickerStyle" TargetType="DatePicker">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Width" Value="200"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+        </Style>
+
+        <Style x:Key="LegendItemStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#e1e8ed"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="12"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#f8f9fa">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <Border Grid.Row="0" Background="White" Padding="25,20" BorderThickness="0,0,0,1" BorderBrush="#e1e8ed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="📊 Отчеты по гостинице" 
+                              Style="{StaticResource HeaderTextStyle}"
+                              FontSize="24"/>
+                    <TextBlock Text="Аналитика и статистика по бронированиям, выручке и услугам"
+                              Style="{StaticResource CaptionTextStyle}"
+                              Margin="0,5,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+
+                <!-- Период отчета -->
+                <Border Style="{StaticResource ModernCardStyle}" Padding="25" Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="Период отчета" 
+                                   Style="{StaticResource SubHeaderTextStyle}"
+                                   Margin="0,0,0,15"/>
+
+                        <WrapPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="С:" 
+                                         Style="{StaticResource LabelTextStyle}"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,10,0"/>
+                                <DatePicker x:Name="dpStartDate" 
+                                          Style="{StaticResource DatePickerStyle}"
+                                          SelectedDate="{Binding StartDate}"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="30,0,0,0">
+                                <TextBlock Text="По:" 
+                                         Style="{StaticResource LabelTextStyle}"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,10,0"/>
+                                <DatePicker x:Name="dpEndDate" 
+                                          Style="{StaticResource DatePickerStyle}"
+                                          SelectedDate="{Binding EndDate}"/>
+                            </StackPanel>
+
+                            <Button Content="📈 Сгенерировать отчет" 
+                                  Style="{StaticResource PrimaryButtonStyle}"
+                                  Command="{Binding GenerateReportCommand}"
+                                  Margin="30,0,0,0"
+                                  Padding="25,12"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Общая информация -->
+                <Border Style="{StaticResource ModernCardStyle}" Padding="25" Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="Общая статистика" 
+                                   Style="{StaticResource SubHeaderTextStyle}"
+                                   Margin="0,0,0,20"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" 
+                                  Style="{StaticResource ModernCardStyle}"
+                                  Background="#ecf0f1"
+                                  Margin="5" 
+                                  Padding="25">
+                                <StackPanel>
+                                    <TextBlock Text="Выручка" 
+                                             Style="{StaticResource StatLabelTextStyle}"
+                                             Margin="0,0,0,5"/>
+                                    <TextBlock Text="{Binding TotalRevenueText}" 
+                                             Style="{StaticResource StatValueTextStyle}"
+                                             Foreground="#27ae60"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" 
+                                  Style="{StaticResource ModernCardStyle}"
+                                  Background="#ecf0f1"
+                                  Margin="5" 
+                                  Padding="25">
+                                <StackPanel>
+                                    <TextBlock Text="Бронирования" 
+                                             Style="{StaticResource StatLabelTextStyle}"
+                                             Margin="0,0,0,5"/>
+                                    <TextBlock Text="{Binding TotalBookingsText}" 
+                                             Style="{StaticResource StatValueTextStyle}"
+                                             Foreground="#e74c3c"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Вкладки с диаграммами -->
+                <Border Style="{StaticResource ModernCardStyle}" Padding="0">
+                    <TabControl Margin="0" BorderThickness="0">
+                        <TabControl.Resources>
+                            <Style TargetType="TabPanel">
+                                <Setter Property="Background" Value="#f8f9fa"/>
+                            </Style>
+                        </TabControl.Resources>
+
+                        <TabItem Header="Распределение бронирований" Style="{StaticResource TabItemHeaderStyle}">
+                            <Grid Margin="20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Диаграмма OxyPlot для бронирований -->
+                                    <oxy:PlotView Grid.Column="0" 
+                                                Model="{Binding BookingsChart}" 
+                                                Height="400"/>
+
+                                    <!-- Легенда для бронирований -->
+                                    <Border Grid.Column="1" 
+                                          Margin="30,0,0,0"
+                                          Padding="0"
+                                          Background="Transparent"
+                                          Width="300">
+                                        <StackPanel>
+                                            <TextBlock Text="Статистика по типам номеров:" 
+                                                     Style="{StaticResource SubHeaderTextStyle}"
+                                                     Margin="0,0,0,15"/>
+                                            <TextBlock Text="*Только завершенные бронирования" 
+                                                     Style="{StaticResource CaptionTextStyle}"
+                                                     Margin="0,0,0,15"/>
+
+                                            <ItemsControl ItemsSource="{Binding BookingsLegend}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource LegendItemStyle}">
+                                                            <StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                                    <Rectangle Width="16" 
+                                                                             Height="16" 
+                                                                             Fill="{Binding Color}"
+                                                                             Margin="0,0,12,0"
+                                                                             VerticalAlignment="Center"
+                                                                             RadiusX="4" RadiusY="4"/>
+                                                                    <TextBlock Text="{Binding Label}" 
+                                                                             Style="{StaticResource LabelTextStyle}"/>
+                                                                </StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Margin="28,0,0,0">
+                                                                    <TextBlock Text="{Binding SubLabel}" 
+                                                                             Style="{StaticResource CaptionTextStyle}"/>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </TabItem>
+
+                        <TabItem Header="Выручка по типам номеров" Style="{StaticResource TabItemHeaderStyle}">
+                            <Grid Margin="20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Диаграмма OxyPlot для выручки по номерам -->
+                                    <oxy:PlotView Grid.Column="0" 
+                                                Model="{Binding RevenueRoomsChart}" 
+                                                Height="400"/>
+
+                                    <!-- Легенда для выручки по номерам -->
+                                    <Border Grid.Column="1" 
+                                          Margin="30,0,0,0"
+                                          Padding="0"
+                                          Background="Transparent"
+                                          Width="300">
+                                        <StackPanel>
+                                            <TextBlock Text="Выручка по типам номеров:" 
+                                                     Style="{StaticResource SubHeaderTextStyle}"
+                                                     Margin="0,0,0,15"/>
+
+                                            <ItemsControl ItemsSource="{Binding RevenueRoomsLegend}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource LegendItemStyle}">
+                                                            <StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                                    <Rectangle Width="16" 
+                                                                             Height="16" 
+                                                                             Fill="{Binding Color}"
+                                                                             Margin="0,0,12,0"
+                                                                             VerticalAlignment="Center"
+                                                                             RadiusX="4" RadiusY="4"/>
+                                                                    <TextBlock Text="{Binding Label}" 
+                                                                             Style="{StaticResource LabelTextStyle}"/>
+                                                                </StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Margin="28,0,0,0">
+                                                                    <TextBlock Text="{Binding SubLabel}" 
+                                                                             Style="{StaticResource CaptionTextStyle}"/>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </TabItem>
+
+                        <TabItem Header="Выручка по услугам" Style="{StaticResource TabItemHeaderStyle}">
+                            <Grid Margin="20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Диаграмма OxyPlot для выручки по услугам -->
+                                    <oxy:PlotView Grid.Column="0" 
+                                                Model="{Binding RevenueServicesChart}" 
+                                                Height="400"/>
+
+                                    <!-- Легенда для выручки по услугам -->
+                                    <Border Grid.Column="1" 
+                                          Margin="30,0,0,0"
+                                          Padding="0"
+                                          Background="Transparent"
+                                          Width="300">
+                                        <StackPanel>
+                                            <TextBlock Text="Выручка по услугам:" 
+                                                     Style="{StaticResource SubHeaderTextStyle}"
+                                                     Margin="0,0,0,15"/>
+
+                                            <ItemsControl ItemsSource="{Binding RevenueServicesLegend}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource LegendItemStyle}">
+                                                            <StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                                    <Rectangle Width="16" 
+                                                                             Height="16" 
+                                                                             Fill="{Binding Color}"
+                                                                             Margin="0,0,12,0"
+                                                                             VerticalAlignment="Center"
+                                                                             RadiusX="4" RadiusY="4"/>
+                                                                    <TextBlock Text="{Binding Label}" 
+                                                                             Style="{StaticResource LabelTextStyle}"/>
+                                                                </StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Margin="28,0,0,0">
+                                                                    <TextBlock Text="{Binding SubLabel}" 
+                                                                             Style="{StaticResource CaptionTextStyle}"/>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </TabItem>
+                    </TabControl>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Панель действий -->
+        <Border Grid.Row="2" 
+            Background="White" 
+            BorderBrush="#e1e8ed" 
+            BorderThickness="0,1,0,0"
+            Padding="20">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="📄 Экспорт в PDF" 
+                  Style="{StaticResource DangerButtonStyle}"
+                  Command="{Binding ExportToPdfCommand}"
+                  Margin="15,0,0,0"
+                  ToolTip="Экспортировать отчет в PDF"/>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Page>
